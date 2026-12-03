@@ -21,7 +21,8 @@ Filters `.nix` files from staged arguments and runs nixfmt on them. Exits 0 when
 
 ### Option A: Lefthook remote (recommended)
 
-Add to your `lefthook.yml` — no flake input needed, just `pkgs.nixfmt` in your devShell:
+Add to your `lefthook.yml` and put the `lefthook-nixfmt` package on `PATH`
+(for example, from the flake input shown below):
 
 ```yaml
 remotes:
