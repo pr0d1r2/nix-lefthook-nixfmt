@@ -108,13 +108,9 @@ runs `lefthook install` if `.git/hooks/pre-commit` is missing.
 | B11 | 2026-07-19 | `confirm` app missing materialized packages on PATH | Added `mat.packages` to runtimeInputs |
 | B12 | 2026-07-19 | `nix-no-embedded-shell-check` failed on confirm app `text` block | Extracted to `scripts/confirm-app.sh` + `runtimeEnv` |
 | B13 | 2026-07-19 | SPEC.md exceeded 8192-byte `.md` file-size limit | Condensed §B to table format |
-| B14 | 2026-07-20 | CI guardrails ref not updated after flake.lock pin refresh | Synced ci.yml to locked set-and-setting rev |
-| B15 | 2026-07-22 | CI guardrails ref drifted after set-and-setting lock refresh | Synced ci.yml to locked set-and-setting rev |
-| B16 | 2026-07-23 | CI guardrails ref drifted after set-and-setting lock refresh | Synced ci.yml to locked set-and-setting rev |
-| B17 | 2026-07-24 | CI guardrails ref drifted after set-and-setting lock refresh | Synced ci.yml to locked set-and-setting rev |
-| B18 | 2026-07-26 | CI guardrails ref drifted after set-and-setting lock refresh | Synced ci.yml to locked set-and-setting rev |
-| B19 | 2026-07-27 | CI guardrails ref drifted after set-and-setting lock refresh | Synced ci.yml to locked set-and-setting rev |
+| B14-19 | 2026-07-20..27 | CI guardrails ref drifted after every set-and-setting lock refresh | Synced ci.yml to locked set-and-setting rev |
 | B20 | 2026-07-29 | `nix flake update` pulled set-and-setting rev that dropped `lib` output | Added `set-and-setting-lib` follows to inner rev that retains `lib`; synced CI ref |
 | B21 | 2026-07-29 | `flake.lock` (179KB) exceeded 65536-byte `.lock` file-size limit; tests not updated for renamed input | Raised `.lock` limit to 262144; updated tests for `set-and-setting-lib` rename and robust root-node rev extraction |
 | B22 | 2026-09-25 | New `flake-manifest` check rejected `let`-bound flake metadata | Delegated outputs to `mkConsumerFlake`; removed obsolete inputs/script; synced CI ref |
 | B23 | 2026-10-22 | `bats-unit` rejected `standard-current` | Pinned CI to the locked revision; added tests |
+| B24 | 2026-12-05 | New `ci-lint-sha` check flagged the stale guardrails SHA pin; the standard's canonical leaf caller follows the branch by design | Switched ci.yml to `guardrails.yml@main`; ci-yml.bats now enforces the `ci-lint-sha` rule |

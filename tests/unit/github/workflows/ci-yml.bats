@@ -7,28 +7,38 @@ setup() {
   CONFIG="$BATS_TEST_DIRNAME/../../../../.github/workflows/ci.yml"
 }
 
-@test "guardrails job uses the locked set-and-setting revision" {
-  lock="$BATS_TEST_DIRNAME/../../../../flake.lock"
-  locked_rev="$(awk '/^    "set-and-setting": \{/ { in_node=1 } in_node && /"rev": "[0-9a-f]{40}"/ { gsub(/.*"rev": "|".*/, ""); print; in_node=0 }' "$lock")"
-
-  [ -n "$locked_rev" ]
-  [[ "$locked_rev" =~ ^[0-9a-f]{40}$ ]]
-  [ "$(printf '%s\n' "$locked_rev" | wc -l)" -eq 1 ]
+@test "guardrails job calls the canonical leaf guardrails workflow" {
   run grep -c '^    uses: pr0d1r2/set-and-setting/.github/workflows/guardrails.yml@' "$CONFIG"
   assert_output "1"
 
   run grep '^    uses: pr0d1r2/set-and-setting/.github/workflows/guardrails.yml@' "$CONFIG"
-  assert_output "    uses: pr0d1r2/set-and-setting/.github/workflows/guardrails.yml@$locked_rev"
+  assert_output "    uses: pr0d1r2/set-and-setting/.github/workflows/guardrails.yml@main"
 }
 
-@test "guardrails job does not use a symbolic revision" {
-  run grep '^    uses: pr0d1r2/set-and-setting/.github/workflows/guardrails.yml@' "$CONFIG"
-  assert_output --regexp '    uses: pr0d1r2/set-and-setting/.github/workflows/guardrails.yml@[0-9a-f]{40}'
-}
-
-@test "guardrails job does not use the moving standard revision" {
-  run grep -F 'pr0d1r2/set-and-setting/.github/workflows/guardrails.yml@standard-current' "$CONFIG"
-  assert_failure
+@test "every uses reference is a full commit SHA or the canonical leaf caller" {
+  # Ports the standard's ci-lint-sha rule: every action reference is immutable,
+  # except the single canonical guardrails caller, which follows main by design.
+  run awk '
+    /^[[:space:]]*(-[[:space:]]*)?uses:[[:space:]]*/ {
+      value = $0
+      sub(/^[[:space:]]*(-[[:space:]]*)?uses:[[:space:]]*/, "", value)
+      sub(/[[:space:]]+#.*$/, "", value)
+      sub(/^"/, "", value)
+      sub(/"$/, "", value)
+      sub(/^\047/, "", value)
+      sub(/\047$/, "", value)
+      if (value ~ /^\.\//) next
+      reference = value
+      sub(/^.*@/, "", reference)
+      canonical = value == "pr0d1r2/set-and-setting/.github/workflows/guardrails.yml@main"
+      if (!canonical && reference !~ /^[[:xdigit:]]{40}$/) {
+        printf "%s:%d: uses reference must be a full 40-character commit SHA\n", FILENAME, FNR
+        found = 1
+      }
+    }
+    END { if (found) exit 1 }
+  ' "$CONFIG"
+  assert_success
 }
 
 @test "triggers on push to main" {
